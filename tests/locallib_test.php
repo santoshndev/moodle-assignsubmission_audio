@@ -105,7 +105,11 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
+        $assign = $this->create_instance($course, [
+            'assignsubmission_audio_enabled' => 1,
+            'assignsubmission_audio_maxfiles' => 1,
+            'assignsubmission_audio_maxsizebytes' => 1048576,
+        ]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);
@@ -135,7 +139,11 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
+        $assign = $this->create_instance($course, [
+            'assignsubmission_audio_enabled' => 1,
+            'assignsubmission_audio_maxfiles' => 1,
+            'assignsubmission_audio_maxsizebytes' => 1048576,
+        ]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);
