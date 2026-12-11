@@ -1,0 +1,23 @@
+.assignsubmission-audio-player {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.assignsubmission-audio-recorder {
+    margin-top: 1rem;
+}
+
+.assignsubmission-audio-recorder [data-action] {
+    margin: 0 0.5rem 0.5rem 0;
+}
+
+.assignsubmission-audio-recording-preview {
+    display: block;
+    margin: 0.5rem 0;
+    max-width: 100%;
+}
+
+.assignsubmission-audio-recorder [hidden] {
+    display: none;
+}
