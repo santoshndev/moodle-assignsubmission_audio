@@ -46,6 +46,7 @@ final class locallib_test extends \advanced_testcase {
         $assign = $this->create_instance($course, [
             'assignsubmission_audio_enabled' => 1,
             'assignsubmission_audio_maxfiles' => 2,
+            'assignsubmission_audio_maxsizebytes' => 1048576,
         ]);
         $plugin = $assign->get_submission_plugin_by_type('audio');
         $mform = new \MoodleQuickForm('test', 'post', '');
@@ -53,7 +54,7 @@ final class locallib_test extends \advanced_testcase {
         $plugin->get_settings($mform);
         $mform->setDefaults([]);
 
-        $this->assertSame(2, $mform->getElement('assignsubmission_audio_maxfiles')->getValue());
+        $this->assertSame([2], $mform->getElement('assignsubmission_audio_maxfiles')->getValue());
     }
 
     /**
@@ -127,7 +128,11 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
+        $assign = $this->create_instance($course, [
+            'assignsubmission_audio_enabled' => 1,
+            'assignsubmission_audio_maxfiles' => 1,
+            'assignsubmission_audio_maxsizebytes' => 1048576,
+        ]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);
@@ -157,7 +162,11 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
+        $assign = $this->create_instance($course, [
+            'assignsubmission_audio_enabled' => 1,
+            'assignsubmission_audio_maxfiles' => 1,
+            'assignsubmission_audio_maxsizebytes' => 1048576,
+        ]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);
