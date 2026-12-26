@@ -48,9 +48,14 @@ class assign_submission_audio extends assign_submission_plugin {
     public function get_settings(MoodleQuickForm $mform) {
         global $CFG, $COURSE;
 
-        $maxfiles = max(1, (int)get_config('assignsubmission_audio', 'maxfiles'));
+        if ($this->assignment->has_instance()) {
+            $maxfiles = $this->get_config('maxfilesubmissions');
+        } else {
+            $maxfiles = get_config('assignsubmission_audio', 'maxfiles');
+        }
+        $maxfiles = max(1, (int)$maxfiles);
         $options = [];
-        for ($count = 1; $count <= $maxfiles; $count++) {
+        for ($count = 1; $count <= get_config('assignsubmission_audio', 'maxfiles'); $count++) {
             $options[$count] = $count;
         }
 
@@ -170,6 +175,36 @@ class assign_submission_audio extends assign_submission_plugin {
         }
 
         $containerid = html_writer::random_id('assignsubmission_audio_recorder_');
+        $draftfiles = get_file_storage()->get_area_files(
+            context_user::instance($USER->id)->id,
+            'user',
+            'draft',
+            $data->audio_filemanager,
+            'id',
+            false
+        );
+        $recorderoptions = [
+            'clientid' => $filemanagerid,
+            'itemid' => (int)$data->audio_filemanager,
+            'contextid' => $this->assignment->get_context()->id,
+            'repositoryid' => $uploadrepositoryid,
+            'acceptedtypes' => $pickeroptions->accepted_types,
+            'maxbytes' => (int)$fileoptions['maxbytes'],
+            'maxfiles' => (int)$fileoptions['maxfiles'],
+            'filecount' => count($draftfiles),
+            'strings' => [
+                'recording' => get_string('recording', 'assignsubmission_audio'),
+                'recordinginsecure' => get_string('recordinginsecure', 'assignsubmission_audio'),
+                'recordingready' => get_string('recordingready', 'assignsubmission_audio'),
+                'recordinguploaded' => get_string('recordinguploaded', 'assignsubmission_audio'),
+                'recordingtoolarge' => get_string('recordingtoolarge', 'assignsubmission_audio'),
+                'recordingfailed' => get_string('recordingfailed', 'assignsubmission_audio'),
+                'recordingunsupported' => get_string('recordingunsupported', 'assignsubmission_audio'),
+                'uploading' => get_string('uploading', 'assignsubmission_audio'),
+                'uploadfailed' => get_string('uploadfailed', 'assignsubmission_audio'),
+                'maxfilesreached' => get_string('maxfilesreached', 'assignsubmission_audio'),
+            ],
+        ];
         $recordingcontrols = html_writer::tag(
             'div',
             html_writer::tag('p', get_string('recordinginstructions', 'assignsubmission_audio')) .
@@ -209,42 +244,13 @@ class assign_submission_audio extends assign_submission_plugin {
             [
                     'class' => 'assignsubmission-audio-recorder',
                     'id' => $containerid,
+                    'data-options' => json_encode($recorderoptions),
                     'aria-label' => get_string('recordaudio', 'assignsubmission_audio'),
             ]
         );
         $mform->addElement('html', $recordingcontrols);
 
-        $draftfiles = get_file_storage()->get_area_files(
-            context_user::instance($USER->id)->id,
-            'user',
-            'draft',
-            $data->audio_filemanager,
-            'id',
-            false
-        );
-        $PAGE->requires->js_call_amd('assignsubmission_audio/recorder', 'init', [[
-            'containerid' => $containerid,
-            'clientid' => $filemanagerid,
-            'itemid' => (int)$data->audio_filemanager,
-            'contextid' => $this->assignment->get_context()->id,
-            'repositoryid' => $uploadrepositoryid,
-            'acceptedtypes' => $pickeroptions->accepted_types,
-            'maxbytes' => (int)$fileoptions['maxbytes'],
-            'maxfiles' => (int)$fileoptions['maxfiles'],
-            'filecount' => count($draftfiles),
-            'strings' => [
-                'recording' => get_string('recording', 'assignsubmission_audio'),
-                'recordinginsecure' => get_string('recordinginsecure', 'assignsubmission_audio'),
-                'recordingready' => get_string('recordingready', 'assignsubmission_audio'),
-                'recordinguploaded' => get_string('recordinguploaded', 'assignsubmission_audio'),
-                'recordingtoolarge' => get_string('recordingtoolarge', 'assignsubmission_audio'),
-                'recordingfailed' => get_string('recordingfailed', 'assignsubmission_audio'),
-                'recordingunsupported' => get_string('recordingunsupported', 'assignsubmission_audio'),
-                'uploading' => get_string('uploading', 'assignsubmission_audio'),
-                'uploadfailed' => get_string('uploadfailed', 'assignsubmission_audio'),
-                'maxfilesreached' => get_string('maxfilesreached', 'assignsubmission_audio'),
-            ],
-        ]]);
+        $PAGE->requires->js_call_amd('assignsubmission_audio/recorder', 'init', [$containerid]);
         return true;
     }
 

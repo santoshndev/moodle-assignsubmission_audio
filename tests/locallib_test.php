@@ -35,6 +35,28 @@ final class locallib_test extends \advanced_testcase {
     use mod_assign_test_generator;
 
     /**
+     * Existing assignments retain their configured file count as the form default.
+     *
+     * @covers ::get_settings
+     */
+    public function test_settings_default_to_existing_assignment_file_count(): void {
+        $this->resetAfterTest();
+
+        $course = $this->getDataGenerator()->create_course();
+        $assign = $this->create_instance($course, [
+            'assignsubmission_audio_enabled' => 1,
+            'assignsubmission_audio_maxfiles' => 2,
+        ]);
+        $plugin = $assign->get_submission_plugin_by_type('audio');
+        $mform = new \MoodleQuickForm('test', 'post', '');
+
+        $plugin->get_settings($mform);
+        $mform->setDefaults([]);
+
+        $this->assertSame(2, $mform->getElement('assignsubmission_audio_maxfiles')->getValue());
+    }
+
+    /**
      * Verify uploads are saved and exposed as playable audio to graders.
      *
      * @covers ::submission_is_empty
@@ -105,11 +127,7 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, [
-            'assignsubmission_audio_enabled' => 1,
-            'assignsubmission_audio_maxfiles' => 1,
-            'assignsubmission_audio_maxsizebytes' => 1048576,
-        ]);
+        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);
@@ -139,11 +157,7 @@ final class locallib_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $assign = $this->create_instance($course, [
-            'assignsubmission_audio_enabled' => 1,
-            'assignsubmission_audio_maxfiles' => 1,
-            'assignsubmission_audio_maxsizebytes' => 1048576,
-        ]);
+        $assign = $this->create_instance($course, ['assignsubmission_audio_enabled' => 1]);
         $this->setUser($student);
 
         $submission = $assign->get_user_submission($student->id, true);

@@ -21,18 +21,19 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {notifyUploadChanged, notifyUploadCompleted, notifyUploadStarted} from 'core_form/events';
+import {eventTypes, notifyUploadChanged, notifyUploadCompleted, notifyUploadStarted} from 'core_form/events';
 
 /**
  * Initialize the audio recorder.
  *
- * @param {Object} options Recorder and draft file upload options.
+ * @param {string} containerid ID of the recorder container.
  */
-export const init = (options) => {
-    const root = document.getElementById(options.containerid);
+export const init = (containerid) => {
+    const root = document.getElementById(containerid);
     if (!root) {
         throw new Error('Audio recorder container was not found.');
     }
+    const options = JSON.parse(root.dataset.options);
 
     const startButton = root.querySelector('[data-action="start"]');
     const stopButton = root.querySelector('[data-action="stop"]');
@@ -48,6 +49,8 @@ export const init = (options) => {
     let recordingUrl = null;
     let tooLarge = false;
     let filecount = options.filecount;
+    let filemanagerChangePending = false;
+    let ownUploadChange = false;
 
     const setStatus = (message) => {
         status.textContent = message;
@@ -64,8 +67,38 @@ export const init = (options) => {
         startButton.disabled = options.maxfiles > 0 && filecount >= options.maxfiles;
         if (startButton.disabled) {
             setStatus(options.strings.maxfilesreached);
+        } else if (status.textContent === options.strings.maxfilesreached) {
+            setStatus('');
         }
     };
+
+    const filemanager = document.getElementById(`filemanager-${options.clientid}`);
+    const filemanagerInput = document.getElementById(options.clientid);
+    if (filemanager && filemanagerInput) {
+        const updateFilecount = () => {
+            if (!filemanagerChangePending || filemanager.classList.contains('fm-updating')) {
+                return;
+            }
+            filemanagerChangePending = false;
+            filecount = filemanager.querySelectorAll('.fp-content .fp-file').length;
+            updateStartButton();
+        };
+        const observer = new MutationObserver(updateFilecount);
+        observer.observe(filemanager, {
+            attributes: true,
+            attributeFilter: ['class'],
+            childList: true,
+            subtree: true,
+        });
+        filemanagerInput.addEventListener(eventTypes.uploadChanged, () => {
+            if (ownUploadChange) {
+                ownUploadChange = false;
+                return;
+            }
+            filemanagerChangePending = true;
+            updateFilecount();
+        });
+    }
 
     const clearRecording = () => {
         if (recordingUrl) {
@@ -230,6 +263,7 @@ export const init = (options) => {
                     throw new Error(result.error || options.strings.uploadfailed);
                 }
                 filecount++;
+                ownUploadChange = true;
                 notifyUploadChanged(options.clientid);
                 clearRecording();
                 setStatus(options.strings.recordinguploaded);
