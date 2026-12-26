@@ -24,6 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026121000;
+$plugin->version   = 2026121001;
 $plugin->requires  = 2025040800;
 $plugin->component = 'assignsubmission_audio';
